@@ -1,16 +1,17 @@
 // app/layout.tsx
 // URL      : https://universitydegreeadmission.online
-// Tracking : Meta Pixel 1230848505368304  → init here (ONE TIME, globally)
-//            OpenAI Pixel QgNVArxZhcHR1k2DxV6wqR → init here (ONE TIME, globally)
-//            Google Ads   → REMOVED (not running Google Ads)
+// Tracking : Google Ads AW-17973411670 → gtag init here (ONE TIME, globally)
+//            Meta Pixel 1230848505368304 → fbq init in app/ignou-university/
+//              layout.tsx ONLY (page-scoped — never loads on landing page)
+//            OpenAI Pixel → REMOVED (not in use)
 //
-// Conversion events (Lead / lead_created) fire ONLY on /thanks
-// after successful form submission, based on detected traffic source.
+// Conversion events fire ONLY on /thanks after successful form submission:
+//   landing page (app/page.tsx)      → Google Ads conversion
+//   ignou-university page           → Meta LeadNew
 
 import type { Metadata } from "next";
 import { Poppins, Kalam, Patrick_Hand } from "next/font/google";
 import "./globals.css";
-import Script from "next/script";
 
 // ─── Fonts ────────────────────────────────────────────────────────────────────
 const poppins = Poppins({
@@ -35,8 +36,7 @@ const patrick = Patrick_Hand({
 // ─── Constants (change only here if anything changes) ─────────────────────────
 const BASE_URL      = "https://universitydegreeadmission.online";
 
-// ✅ Exported — /thanks/page.tsx imports this to call fbq('track','Lead')
-export const META_PIXEL_ID = "1230848505368304";
+
 
 // ─── Metadata ─────────────────────────────────────────────────────────────────
 export const metadata: Metadata = {
@@ -396,54 +396,27 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
         />
 
-        {/* ── Meta (Facebook) Pixel — ONE global init ───────────────────── */}
-        {/* Lead conversion fires on /thanks only (source-gated, see below)  */}
-        <Script
-          id="meta-pixel"
-          strategy="afterInteractive"
-          dangerouslySetInnerHTML={{
-            __html: `
-              !function(f,b,e,v,n,t,s)
-              {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-              n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-              if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-              n.queue=[];t=b.createElement(e);t.async=!0;
-              t.src=v;s=b.getElementsByTagName(e)[0];
-              s.parentNode.insertBefore(t,s)}(window,document,'script',
-              'https://connect.facebook.net/en_US/fbevents.js');
-              fbq('init','1230848505368304');
-              fbq('track','PageView');
-            `,
-          }}
-        />
-        <noscript>
-          <img
-            height="1" width="1" style={{ display: "none" }}
-            src="https://www.facebook.com/tr?id=1230848505368304&ev=PageView&noscript=1"
-            alt=""
-          />
-        </noscript>
+        {/* ── Meta Pixel — REMOVED from root layout ─────────────────────────
+            Meta pixel now lives ONLY in app/ignou-university/layout.tsx so it
+            never loads or fires on the landing page.                       */}
 
-        {/* ── OpenAI Pixel — ONE global init ────────────────────────────── */}
-        {/* lead_created conversion fires on /thanks only (source-gated)     */}
-        <Script
-          id="openai-pixel"
-          strategy="afterInteractive"
+        {/* ── Google Ads (gtag.js) — global PageView init ───────────────── */}
+        {/* Conversion fires on /thanks via gtag('event','conversion') when a  */}
+        {/* landing-page lead is submitted.                                   */}
+        <script
+          async
+          src="https://www.googletagmanager.com/gtag/js?id=AW-17973411670"
+        />
+        <script
           dangerouslySetInnerHTML={{
             __html: `
-              !function(w,d,s,u){if(w.oaiq)return;var q=function(){q.q.push(arguments)};q.q=[];w.oaiq=q;var j=d.createElement(s);j.async=1;j.src=u;var f=d.getElementsByTagName(s)[0];f.parentNode.insertBefore(j,f)}(window,document,"script","https://bzrcdn.openai.com/sdk/oaiq.min.js");
-              oaiq("init",{pixelId:"QgNVArxZhcHR1k2DxV6wqR",debug:true});
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+              gtag('config', 'AW-17973411670');
             `,
           }}
         />
-        {/* NOTE: No traffic-source-capture script here.
-            Source ("meta" or "openai") is written to sessionStorage directly
-            by the form submit handler ONLY after a successful API response.
-            app/page.tsx (landing)      → sets "meta"
-            ignou-university/page.tsx   → sets "openai"
-            EnquiryModal (landing)      → sets "meta"
-            EnquiryModal (ignou-univ)   → sets "openai"
-        */}
       </head>
 
       <body

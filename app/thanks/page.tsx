@@ -2,11 +2,12 @@
 // /thanks/page.tsx
 //
 // Fires ONE conversion after successful form submission:
-//   sessionStorage "meta"   → fbq("track","LeadNew")
-//   sessionStorage "openai" → oaiq("measure","lead_created")
+//   sessionStorage "google"  → gtag('event','conversion') Google Ads (landing page leads)
+//   sessionStorage "meta"    → fbq('track','LeadNew') Meta (ignou-university leads)
+// OpenAI Pixel — REMOVED (not in use)
 //
 // sessionStorage is cleared ONLY after the conversion fires successfully.
-// Both pixel SDKs are initialised globally in app/layout.tsx.
+// Google gtag and Meta fbq are initialised globally in app/layout.tsx.
 
 import Link from "next/link";
 import { useEffect, useRef, Suspense } from "react";
@@ -31,6 +32,27 @@ function ThankYouContent() {
       return;
     }
 
+    // ── Google Ads: gtag('event','conversion') ────────────────────────────
+    if (source === "google") {
+      let attempts = 0;
+      const fire = () => {
+        attempts++;
+        if (typeof (window as any).gtag === "function") {
+          (window as any).gtag("event", "conversion", {
+            send_to: "AW-17973411670/H0R4CLKf_YAcENb-sfpC",
+          });
+          console.log("✅ Google Ads conversion fired");
+          try { sessionStorage.removeItem("lead_source"); } catch (_) {}
+        } else if (attempts < 10) {
+          setTimeout(fire, 500);
+        } else {
+          console.warn("⚠️ gtag never became available — conversion not fired.");
+        }
+      };
+      fire();
+      return;
+    }
+
     // ── Meta: fbq("track","LeadNew") ──────────────────────────────────────
     if (source === "meta") {
       let attempts = 0;
@@ -39,32 +61,11 @@ function ThankYouContent() {
         if (typeof (window as any).fbq === "function") {
           (window as any).fbq("track", "LeadNew");
           console.log("✅ Meta LeadNew conversion fired");
-          // Clear AFTER successful fire
           try { sessionStorage.removeItem("lead_source"); } catch (_) {}
         } else if (attempts < 10) {
-          // fbq not ready yet — retry every 500ms (max 5s)
           setTimeout(fire, 500);
         } else {
           console.warn("⚠️ Meta fbq never became available — conversion not fired.");
-        }
-      };
-      fire();
-      return;
-    }
-
-    // ── OpenAI: oaiq("measure","lead_created") ────────────────────────────
-    if (source === "openai") {
-      let attempts = 0;
-      const fire = () => {
-        attempts++;
-        if (typeof (window as any).oaiq === "function") {
-          (window as any).oaiq("measure", "lead_created", { type: "customer_action" });
-          console.log("✅ OpenAI lead_created conversion fired");
-          try { sessionStorage.removeItem("lead_source"); } catch (_) {}
-        } else if (attempts < 10) {
-          setTimeout(fire, 500);
-        } else {
-          console.warn("⚠️ OpenAI oaiq never became available — conversion not fired.");
         }
       };
       fire();

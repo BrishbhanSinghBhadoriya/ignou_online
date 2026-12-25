@@ -7,12 +7,14 @@ type Props = {
   onClose: () => void;
   program?: string | null;
   /**
-   * Identifies which page the modal is on — passed straight to CRM as the
-   * campaign field. Also controls which pixel conversion fires on /thanks.
-   *   "Meta_search"   → root landing page  → Meta Lead conversion
-   *   "Google_search" → ignou-university   → OpenAI lead_created conversion
+   * Identifies which page the modal is on — passed to CRM as campaign.
+   * Also controls which pixel conversion fires on /thanks.
+   *   "Google"        → landing page     → Google Ads conversion
+   *   "Google_search" → ignou-university → Meta LeadNew conversion
    */
   campaign?: string;
+  /** CRM source value. Falls back to current page URL if not provided. */
+  source?: string;
 };
 
 const indianStates: string[] = [
@@ -30,7 +32,7 @@ const courses: string[] = [
  
 ];
 
-export default function EnquiryModal({ open, onClose, program, campaign = "meta" }: Props) {
+export default function EnquiryModal({ open, onClose, program, campaign = "Google", source }: Props) {
   const router = useRouter();
   const [name, setName] = useState<string>("");
   const [email, setEmail] = useState<string>("");
@@ -62,7 +64,7 @@ export default function EnquiryModal({ open, onClose, program, campaign = "meta"
           state,
           program: prog,
           url: currentUrl,
-          source: currentUrl,
+          source: source || currentUrl,
           campaign,
           university: "Ignou University",
         }),
@@ -72,11 +74,11 @@ export default function EnquiryModal({ open, onClose, program, campaign = "meta"
       setName(""); setEmail(""); setPhone(""); setState(""); setProg("");
 
       // ── Set conversion source AFTER successful API response ──────────────
-      // campaign="Google_search" → ignou-university page → OpenAI conversion
-      // campaign anything else  → root landing page     → Meta conversion
+      // campaign="Google_search" → ignou-university page → Meta conversion
+      // anything else (incl. "Google") → landing page → Google Ads conversion
       try {
-        const source = campaign === "Google_search" ? "openai" : "meta";
-        sessionStorage.setItem("lead_source", source);
+        const convSource = campaign === "Google_search" ? "meta" : "google";
+        sessionStorage.setItem("lead_source", convSource);
       } catch (_) {}
 
       router.push("/thanks");

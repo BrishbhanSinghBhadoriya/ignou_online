@@ -76,7 +76,8 @@ function InlineMobileEnquiry({ campaign }: { campaign: string }) {
           state,
           program: prog,
           url: currentUrl,
-          source: currentUrl,
+          // Landing page lead — fixed CRM source value
+          source: "ignou_google",
           campaign,
           university: "Ignou University",
         }),
@@ -86,9 +87,9 @@ function InlineMobileEnquiry({ campaign }: { campaign: string }) {
       setName(""); setEmail(""); setPhone(""); setState(""); setProg("");
 
       // ── Set conversion source AFTER successful API response ──────────────
-      // app/page.tsx (root home) → always Meta conversion
+      // app/page.tsx (landing) → Google Ads conversion
       try {
-        sessionStorage.setItem("lead_source", "meta");
+        sessionStorage.setItem("lead_source", "google");
       } catch (_) {}
 
       router.push("/thanks");
@@ -458,7 +459,7 @@ useEffect(() => {
             </div>
             {/* Mobile-only inline enquiry form after buttons and admission note */}
             <div className="mt-4 md:hidden bg-white border border-blue-200 rounded-xl p-4 shadow-sm">
-              <InlineMobileEnquiry campaign="Meta_search" />
+              <InlineMobileEnquiry campaign="Google" />
             </div>
           </div>
 
@@ -868,7 +869,7 @@ useEffect(() => {
 
         </div>
       </footer>
-      <EnquiryModal open={enquiryOpen} onClose={() => setEnquiryOpen(false)} program={enquiryProgram} campaign="Meta_search" />
+      <EnquiryModal open={enquiryOpen} onClose={() => setEnquiryOpen(false)} program={enquiryProgram} campaign="Google" source="ignou_google" />
     </div>
   );
 }

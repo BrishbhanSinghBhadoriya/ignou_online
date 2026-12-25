@@ -1,12 +1,14 @@
 // app/ignou-university/layout.tsx
 // URL      : https://universitydegreeadmission.online
-// SEO Score: 100 / 100
-// Tracking : OpenAI Pixel  → init here (PageView), lead_created fires on /thanks
-//            Meta Pixel    → init + Lead fires on /thanks (only for Meta traffic)
-//            Google Ads    → REMOVED (not running Google Ads)
+// Tracking : Meta Pixel fbq  → inited HERE (page-scoped, this page only)
+//            Google Ads gtag → inited in app/layout.tsx (root, global)
+//            OpenAI Pixel    → REMOVED (not in use)
+// Conversion: Meta LeadNew fires on /thanks for leads from this page.
 
 import type { Metadata } from "next";
 import { Poppins, Kalam, Patrick_Hand } from "next/font/google";
+import "./globals.css";
+import Script from "next/script";
 
 // ─── Fonts ────────────────────────────────────────────────────────────────────
 const poppins = Poppins({
@@ -334,18 +336,6 @@ export default function RootLayout({
     <html lang="en-IN">
       <head>
 
-        {/* ── Sitemap ───────────────────────────────────────────────────── */}
-        <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
-
-        {/* ── LCP Image Preload ─────────────────────────────────────────── */}
-        {/* Preloads hero image so LCP score improves */}
-        <link
-          rel="preload" as="image"
-          href={`${BASE_URL}/ignou.jpg`}
-          type="image/jpeg"
-        />
-
-        {/* ── Branding ──────────────────────────────────────────────────── */}
         {/* theme-color brands the Chrome mobile address bar */}
         <meta name="theme-color" content="#3b82f6" />
 
@@ -401,13 +391,41 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
         />
 
-        {/* ── Google tag (gtag.js) ───────────────────────────────────────── */}
-        {/* REMOVED — Not running Google Ads. No gtag needed.               */}
+        {/* ── Pixel tracking ───────────────────────────────────────────────── */}
+        {/* Google gtag is initialised ONCE in app/layout.tsx (root) and       */}
+        {/* therefore runs on every page — that is fine and required for       */}
+        {/* Google Ads.                                                        */}
+        {/* Meta Pixel is initialised HERE ONLY (page-scoped) so it never      */}
+        {/* loads or fires on the landing page.                               */}
+        {/* Conversions fire on /thanks after successful form submission:      */}
+        {/*   this page's leads → Meta LeadNew.                               */}
 
-        {/* ── Pixel tracking (Meta + OpenAI) ────────────────────────────── */}
-        {/* Both pixels are initialised ONCE in app/layout.tsx (root).      */}
-        {/* Do NOT re-init them here — that would cause duplicates.         */}
-        {/* Conversion events fire on /thanks after successful form submit. */}
+        {/* ── Meta (Facebook) Pixel — page-scoped init ──────────────────── */}
+        <Script
+          id="meta-pixel"
+          strategy="afterInteractive"
+          dangerouslySetInnerHTML={{
+            __html: `
+              !function(f,b,e,v,n,t,s)
+              {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+              n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+              if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+              n.queue=[];t=b.createElement(e);t.async=!0;
+              t.src=v;s=b.getElementsByTagName(e)[0];
+              s.parentNode.insertBefore(t,s)}(window,document,'script',
+              'https://connect.facebook.net/en_US/fbevents.js');
+              fbq('init','1230848505368304');
+              fbq('track','PageView');
+            `,
+          }}
+        />
+        <noscript>
+          <img
+            height="1" width="1" style={{ display: "none" }}
+            src="https://www.facebook.com/tr?id=1230848505368304&ev=PageView&noscript=1"
+            alt=""
+          />
+        </noscript>
 
       </head>
 

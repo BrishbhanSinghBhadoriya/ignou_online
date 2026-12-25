@@ -86,9 +86,9 @@ function InlineMobileEnquiry({ campaign }: { campaign: string }) {
       setName(""); setEmail(""); setPhone(""); setState(""); setProg("");
 
       // ── Set conversion source AFTER successful API response ──────────────
-      // ignou-university page always fires OpenAI conversion
+      // ignou-university page → Meta conversion
       try {
-        sessionStorage.setItem("lead_source", "openai");
+        sessionStorage.setItem("lead_source", "meta");
       } catch (_) {}
 
       router.push("/thanks");
