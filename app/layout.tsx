@@ -1,6 +1,7 @@
 // app/layout.tsx
 // URL      : https://universitydegreeadmission.online
-// Tracking : Google Ads AW-17973411670 → gtag init here (ONE TIME, globally)
+// Tracking : Google Tag Manager GTM-NL8XDXS9 → head snippet here (landing LP)
+//            Google Ads conversion AW-18652462957 → fires on /thanks (Lead_Submit)
 //            Meta Pixel 1230848505368304 → fbq init in app/ignou-university/
 //              layout.tsx ONLY (page-scoped — never loads on landing page)
 //            OpenAI Pixel → REMOVED (not in use)
@@ -400,12 +401,11 @@ export default function RootLayout({
             Meta pixel now lives ONLY in app/ignou-university/layout.tsx so it
             never loads or fires on the landing page.                       */}
 
-        {/* ── Google Ads (gtag.js) — global PageView init ───────────────── */}
-        {/* Conversion fires on /thanks via gtag('event','conversion') when a  */}
-        {/* landing-page lead is submitted.                                   */}
+        {/* ── Google Tag Manager / Google Ads — landing page head ─────────── */}
+        {/* GTM container GTM-NL8XDXS9 — loads on every page (one time).      */}
         <script
           async
-          src="https://www.googletagmanager.com/gtag/js?id=AW-17973411670"
+          src="https://www.googletagmanager.com/gtm.js?id=GTM-NL8XDXS9"
         />
         <script
           dangerouslySetInnerHTML={{
@@ -413,7 +413,6 @@ export default function RootLayout({
               window.dataLayer = window.dataLayer || [];
               function gtag(){dataLayer.push(arguments);}
               gtag('js', new Date());
-              gtag('config', 'AW-17973411670');
             `,
           }}
         />

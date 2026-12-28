@@ -2,7 +2,8 @@
 // /thanks/page.tsx
 //
 // Fires ONE conversion after successful form submission:
-//   sessionStorage "google"  → gtag('event','conversion') Google Ads (landing page leads)
+//   sessionStorage "google"  → gtag('event','conversion') Google Ads Lead_Submit
+//                              (landing page leads — AW-18652462957)
 //   sessionStorage "meta"    → fbq('track','LeadNew') Meta (ignou-university leads)
 // OpenAI Pixel — REMOVED (not in use)
 //
@@ -32,16 +33,18 @@ function ThankYouContent() {
       return;
     }
 
-    // ── Google Ads: gtag('event','conversion') ────────────────────────────
+    // ── Google Ads: gtag('event','conversion') — Lead_Submit ─────────────
     if (source === "google") {
       let attempts = 0;
       const fire = () => {
         attempts++;
         if (typeof (window as any).gtag === "function") {
           (window as any).gtag("event", "conversion", {
-            send_to: "AW-17973411670/H0R4CLKf_YAcENb-sfpC",
+            send_to: "AW-18652462957/DZ9cCNrXzdYdEO3-l75F",
+            value: 1.0,
+            currency: "INR",
           });
-          console.log("✅ Google Ads conversion fired");
+          console.log("✅ Google Ads Lead_Submit conversion fired");
           try { sessionStorage.removeItem("lead_source"); } catch (_) {}
         } else if (attempts < 10) {
           setTimeout(fire, 500);
