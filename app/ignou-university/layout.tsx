@@ -7,7 +7,6 @@
 
 import type { Metadata } from "next";
 import { Poppins, Kalam, Patrick_Hand } from "next/font/google";
-import "./globals.css";
 import Script from "next/script";
 
 // ─── Fonts ────────────────────────────────────────────────────────────────────
