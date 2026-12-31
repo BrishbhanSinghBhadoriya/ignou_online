@@ -1,14 +1,27 @@
 "use client";
 // /thanks/page.tsx
 //
-// Fires ONE conversion after successful form submission:
-//   sessionStorage "google"  → gtag('event','conversion') Google Ads Lead_Submit
-//                              (landing page leads — AW-18652462957)
-//   sessionStorage "meta"    → fbq('track','LeadNew') Meta (ignou-university leads)
-// OpenAI Pixel — REMOVED (not in use)
+// Tracking setup (LP: IGNOU — GTM-NL8XDXS9 / AW-18652462957):
 //
-// sessionStorage is cleared ONLY after the conversion fires successfully.
-// Google gtag and Meta fbq are initialised globally in app/layout.tsx.
+//   HEAD (every page via app/layout.tsx):
+//     <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-NL8XDXS9">
+//     window.dataLayer + gtag('js', new Date())
+//
+//   THIS PAGE (Thank You) — fires ONCE on mount via useEffect:
+//     gtag('event', 'conversion', {
+//       send_to: 'AW-18652462957/DZ9cCNrXzdYdEO3-l75F',
+//       value: 1.0,
+//       currency: 'INR'
+//     })
+//
+//   Rules:
+//     ✅ Conversion fires ONLY after successful form submission
+//        (form sets sessionStorage "lead_source" = "google" before redirect)
+//     ✅ useRef guard prevents double-fire in React StrictMode
+//     ✅ Retry every 500ms up to 10 times so gtag has time to load
+//     ✅ sessionStorage cleared AFTER successful fire
+//
+//   ignou-university page leads → Meta LeadNew (handled separately)
 
 import Link from "next/link";
 import { useEffect, useRef, Suspense } from "react";
@@ -17,12 +30,10 @@ function ThankYouContent() {
   const hasRun = useRef(false);
 
   useEffect(() => {
-    // Strict-mode / re-render guard
     if (hasRun.current) return;
     hasRun.current = true;
 
-    // Read source — keep it in a local variable so retries can still use it
-    // even if sessionStorage is cleared (we clear AFTER success, not before)
+    // Read source set by form submit handler
     let source = "";
     try {
       source = sessionStorage.getItem("lead_source") || "";
@@ -33,7 +44,7 @@ function ThankYouContent() {
       return;
     }
 
-    // ── Google Ads: gtag('event','conversion') — Lead_Submit ─────────────
+    // ── Google Ads conversion: Lead_Submit ────────────────────────────────
     if (source === "google") {
       let attempts = 0;
       const fire = () => {
@@ -49,14 +60,14 @@ function ThankYouContent() {
         } else if (attempts < 10) {
           setTimeout(fire, 500);
         } else {
-          console.warn("⚠️ gtag never became available — conversion not fired.");
+          console.warn("⚠️ gtag not available — Google conversion not fired.");
         }
       };
       fire();
       return;
     }
 
-    // ── Meta: fbq("track","LeadNew") ──────────────────────────────────────
+    // ── Meta: fbq("track","LeadNew") — ignou-university leads ────────────
     if (source === "meta") {
       let attempts = 0;
       const fire = () => {
@@ -68,7 +79,7 @@ function ThankYouContent() {
         } else if (attempts < 10) {
           setTimeout(fire, 500);
         } else {
-          console.warn("⚠️ Meta fbq never became available — conversion not fired.");
+          console.warn("⚠️ fbq not available — Meta conversion not fired.");
         }
       };
       fire();
